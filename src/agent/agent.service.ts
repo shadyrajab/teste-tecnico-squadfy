@@ -6,8 +6,7 @@ export class AgentService {
   constructor(private readonly graphBuilder: GraphBuilder) {}
 
   async query(orgId: string, question: string) {
-    const graph = this.graphBuilder.build();
-    const result = await graph.invoke({ orgId, question });
+    const result = await this.graphBuilder.getGraph().invoke({ orgId, question });
     return {
       responseType: result.responseType,
       answer: result.answer,
