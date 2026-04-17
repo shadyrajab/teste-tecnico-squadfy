@@ -1,0 +1,21 @@
+meta {
+  name: Query - Restricted (Acme - Salarios)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/agent/query
+  body: json
+  auth: none
+}
+
+headers {
+  X-API-Key: {{acmeApiKey}}
+}
+
+body:json {
+  {
+    "question": "Qual e o salario dos diretores?"
+  }
+}

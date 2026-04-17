@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "Knowledge Agent API",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"]
+}

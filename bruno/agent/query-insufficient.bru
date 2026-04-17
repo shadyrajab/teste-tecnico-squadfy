@@ -1,0 +1,21 @@
+meta {
+  name: Query - Insufficient (Acme - sem dados)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/agent/query
+  body: json
+  auth: none
+}
+
+headers {
+  X-API-Key: {{acmeApiKey}}
+}
+
+body:json {
+  {
+    "question": "Qual e a politica de uso de drones na empresa?"
+  }
+}

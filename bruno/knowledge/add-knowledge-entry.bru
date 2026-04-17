@@ -1,0 +1,19 @@
+meta {
+  name: Add Knowledge Entry
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/organizations/{{acmeOrgId}}/knowledge
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "title": "Nova Política",
+    "content": "Descrição detalhada da política.",
+    "isRestricted": false
+  }
+}
