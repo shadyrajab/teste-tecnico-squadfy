@@ -19,7 +19,11 @@ const baseState = {
   orgId: 'org-1',
   question: 'pergunta?',
   entries: [] as KnowledgeEntry[],
-  responseType: undefined as 'answered' | 'restricted' | 'insufficient' | undefined,
+  responseType: undefined as
+    | 'answered'
+    | 'restricted'
+    | 'insufficient'
+    | undefined,
   answer: undefined as string | undefined,
 };
 
@@ -32,7 +36,10 @@ describe('routerNode', () => {
   it('retorna responseType restricted quando TODOS os entries são restritos', () => {
     const result = routerNode({
       ...baseState,
-      entries: [makeEntry({ isRestricted: true }), makeEntry({ id: 'entry-2', isRestricted: true })],
+      entries: [
+        makeEntry({ isRestricted: true }),
+        makeEntry({ id: 'entry-2', isRestricted: true }),
+      ],
     });
     expect(result.responseType).toBe('restricted');
   });
@@ -40,7 +47,10 @@ describe('routerNode', () => {
   it('retorna responseType answered quando todos os entries são públicos', () => {
     const result = routerNode({
       ...baseState,
-      entries: [makeEntry({ isRestricted: false }), makeEntry({ id: 'entry-2', isRestricted: false })],
+      entries: [
+        makeEntry({ isRestricted: false }),
+        makeEntry({ id: 'entry-2', isRestricted: false }),
+      ],
     });
     expect(result.responseType).toBe('answered');
   });
@@ -59,14 +69,20 @@ describe('routerNode', () => {
 
 describe('routerEdge', () => {
   it('retorna generate_answer quando responseType é answered', () => {
-    expect(routerEdge({ ...baseState, responseType: 'answered' })).toBe('generate_answer');
+    expect(routerEdge({ ...baseState, responseType: 'answered' })).toBe(
+      'generate_answer',
+    );
   });
 
   it('retorna restricted_response quando responseType é restricted', () => {
-    expect(routerEdge({ ...baseState, responseType: 'restricted' })).toBe('restricted_response');
+    expect(routerEdge({ ...baseState, responseType: 'restricted' })).toBe(
+      'restricted_response',
+    );
   });
 
   it('retorna insufficient_response quando responseType é insufficient', () => {
-    expect(routerEdge({ ...baseState, responseType: 'insufficient' })).toBe('insufficient_response');
+    expect(routerEdge({ ...baseState, responseType: 'insufficient' })).toBe(
+      'insufficient_response',
+    );
   });
 });

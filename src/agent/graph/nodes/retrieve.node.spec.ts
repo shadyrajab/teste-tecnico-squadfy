@@ -1,5 +1,6 @@
 import { createRetrieveNode } from './retrieve.node';
 import { KnowledgeEntry } from '../../../database/schema';
+import { KnowledgeService } from '../../../knowledge/knowledge.service';
 
 function makeEntry(orgId: string): KnowledgeEntry {
   return {
@@ -18,7 +19,11 @@ const baseState = {
   orgId: 'org-a',
   question: 'política de férias',
   entries: [] as KnowledgeEntry[],
-  responseType: undefined as 'answered' | 'restricted' | 'insufficient' | undefined,
+  responseType: undefined as
+    | 'answered'
+    | 'restricted'
+    | 'insufficient'
+    | undefined,
   answer: undefined as string | undefined,
 };
 
@@ -29,17 +34,24 @@ describe('createRetrieveNode', () => {
 
   it('chama searchByOrg com orgId e question corretos', async () => {
     mockKnowledgeService.searchByOrg.mockResolvedValue([]);
-    const node = createRetrieveNode(mockKnowledgeService as any);
+    const node = createRetrieveNode(
+      mockKnowledgeService as unknown as KnowledgeService,
+    );
 
     await node({ ...baseState, orgId: 'org-abc', question: 'férias?' });
 
-    expect(mockKnowledgeService.searchByOrg).toHaveBeenCalledWith('org-abc', 'férias?');
+    expect(mockKnowledgeService.searchByOrg).toHaveBeenCalledWith(
+      'org-abc',
+      'férias?',
+    );
   });
 
   it('retorna os entries da org correta', async () => {
     const orgAEntry = makeEntry('org-a');
     mockKnowledgeService.searchByOrg.mockResolvedValue([orgAEntry]);
-    const node = createRetrieveNode(mockKnowledgeService as any);
+    const node = createRetrieveNode(
+      mockKnowledgeService as unknown as KnowledgeService,
+    );
 
     const result = await node({ ...baseState, orgId: 'org-a' });
 
@@ -51,7 +63,9 @@ describe('createRetrieveNode', () => {
       if (orgId === 'org-b') return Promise.resolve([]);
       return Promise.resolve([makeEntry(orgId)]);
     });
-    const node = createRetrieveNode(mockKnowledgeService as any);
+    const node = createRetrieveNode(
+      mockKnowledgeService as unknown as KnowledgeService,
+    );
 
     const result = await node({ ...baseState, orgId: 'org-b' });
 
