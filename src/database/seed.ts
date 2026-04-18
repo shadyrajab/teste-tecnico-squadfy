@@ -1,6 +1,8 @@
 import 'dotenv/config';
 import { drizzle } from 'drizzle-orm/node-postgres';
+import { eq } from 'drizzle-orm';
 import { Pool } from 'pg';
+import { OpenAIEmbeddings } from '@langchain/openai';
 import * as schema from './schema';
 import { organizations, knowledgeEntries } from './schema';
 
@@ -8,15 +10,30 @@ async function seed() {
   const pool = new Pool({ connectionString: process.env.DATABASE_URL });
   const db = drizzle(pool, { schema });
 
+  const embeddings = new OpenAIEmbeddings({
+    model: 'text-embedding-3-small',
+    apiKey: process.env.OPENAI_API_KEY,
+  });
+
+  async function embedEntries(entries: { id: string; title: string; content: string }[]) {
+    const texts = entries.map((e) => `${e.title} ${e.content}`);
+    const vectors = await embeddings.embedDocuments(texts);
+    await Promise.all(
+      entries.map((entry, idx) =>
+        db.update(knowledgeEntries).set({ embedding: vectors[idx] }).where(eq(knowledgeEntries.id, entry.id)),
+      ),
+    );
+  }
+
   await db.delete(knowledgeEntries);
   await db.delete(organizations);
 
   const [acme] = await db
     .insert(organizations)
-    .values({ name: 'Acme Corp', apiKey: 'acme-key-dev' })
+    .values({ id: 'aaaaaaaa-0000-0000-0000-000000000001', name: 'Acme Corp', apiKey: 'acme-key-dev' })
     .returning();
 
-  await db.insert(knowledgeEntries).values([
+  const acmeEntries = await db.insert(knowledgeEntries).values([
     {
       organizationId: acme.id,
       title: 'Política de Férias',
@@ -45,14 +62,15 @@ async function seed() {
         'Diretores recebem entre R$ 35.000 e R$ 80.000 mensais, mais bônus anual de até 6 salários. Esta informação é confidencial e não deve ser divulgada.',
       isRestricted: true,
     },
-  ]);
+  ]).returning();
+  await embedEntries(acmeEntries);
 
   const [globex] = await db
     .insert(organizations)
-    .values({ name: 'Globex Inc', apiKey: 'globex-key-dev' })
+    .values({ id: 'bbbbbbbb-0000-0000-0000-000000000002', name: 'Globex Inc', apiKey: 'globex-key-dev' })
     .returning();
 
-  await db.insert(knowledgeEntries).values([
+  const globexEntries = await db.insert(knowledgeEntries).values([
     {
       organizationId: globex.id,
       title: 'Horário de Trabalho',
@@ -81,7 +99,8 @@ async function seed() {
         'Projeção de receita Q4 2025: R$ 12,4 milhões. Meta de crescimento: 23% YoY. EBITDA esperado: 18%. Documento classificado como confidencial — acesso restrito à liderança.',
       isRestricted: true,
     },
-  ]);
+  ]).returning();
+  await embedEntries(globexEntries);
 
   console.log('✓ Seed concluído');
   console.log(`  Acme Corp  | api-key: acme-key-dev   | id: ${acme.id}`);

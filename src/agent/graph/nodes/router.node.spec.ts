@@ -9,6 +9,7 @@ function makeEntry(overrides: Partial<KnowledgeEntry> = {}): KnowledgeEntry {
     content: 'Conteúdo',
     isRestricted: false,
     searchVector: null,
+    embedding: null,
     createdAt: new Date(),
     ...overrides,
   };
@@ -28,20 +29,31 @@ describe('routerNode', () => {
     expect(result.responseType).toBe('insufficient');
   });
 
-  it('retorna responseType restricted quando algum entry é restrito', () => {
+  it('retorna responseType restricted quando TODOS os entries são restritos', () => {
     const result = routerNode({
       ...baseState,
-      entries: [makeEntry({ isRestricted: true }), makeEntry({ isRestricted: false })],
+      entries: [makeEntry({ isRestricted: true }), makeEntry({ id: 'entry-2', isRestricted: true })],
     });
     expect(result.responseType).toBe('restricted');
   });
 
-  it('retorna responseType answered quando todos os entries são não-restritos', () => {
+  it('retorna responseType answered quando todos os entries são públicos', () => {
     const result = routerNode({
       ...baseState,
       entries: [makeEntry({ isRestricted: false }), makeEntry({ id: 'entry-2', isRestricted: false })],
     });
     expect(result.responseType).toBe('answered');
+  });
+
+  it('retorna answered e filtra entries restritos quando há mix de públicos e restritos', () => {
+    const publicEntry = makeEntry({ id: 'public', isRestricted: false });
+    const restrictedEntry = makeEntry({ id: 'restricted', isRestricted: true });
+    const result = routerNode({
+      ...baseState,
+      entries: [publicEntry, restrictedEntry],
+    });
+    expect(result.responseType).toBe('answered');
+    expect(result.entries).toEqual([publicEntry]);
   });
 });
 

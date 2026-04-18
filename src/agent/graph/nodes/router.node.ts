@@ -2,8 +2,9 @@ import { GraphState } from '../graph.state';
 
 export function routerNode(state: GraphState): Partial<GraphState> {
   if (state.entries.length === 0) return { responseType: 'insufficient' };
-  if (state.entries.some((e) => e.isRestricted)) return { responseType: 'restricted' };
-  return { responseType: 'answered' };
+  const publicEntries = state.entries.filter((e) => !e.isRestricted);
+  if (publicEntries.length > 0) return { responseType: 'answered', entries: publicEntries };
+  return { responseType: 'restricted' };
 }
 
 export function routerEdge(state: GraphState): string {

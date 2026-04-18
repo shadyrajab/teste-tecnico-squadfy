@@ -9,6 +9,7 @@ function makeEntry(overrides: Partial<KnowledgeEntry> = {}): KnowledgeEntry {
     content: 'Colaboradores têm direito a 30 dias de férias por ano.',
     isRestricted: false,
     searchVector: null,
+    embedding: null,
     createdAt: new Date(),
     ...overrides,
   };

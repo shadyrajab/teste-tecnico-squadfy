@@ -17,6 +17,7 @@ export const DRIZZLE = 'DRIZZLE';
         const pool = new Pool({
           connectionString: config.get<string>('DATABASE_URL'),
         });
+        await pool.query('CREATE EXTENSION IF NOT EXISTS vector');
         const db = drizzle(pool, { schema });
         await migrate(db, {
           migrationsFolder: path.join(process.cwd(), 'src/database/migrations'),

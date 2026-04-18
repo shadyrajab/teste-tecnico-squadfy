@@ -1,98 +1,134 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Knowledge Agent API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API de consulta à base de conhecimento organizacional via agente de IA. Organizações cadastram sua base de conhecimento e colaboradores consultam através de um agente que sabe o que pode responder, o que é restrito e quando não tem informação suficiente.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Stack
 
-## Description
+- **NestJS 11** + TypeScript strict
+- **PostgreSQL 16** + Drizzle ORM
+- **LangGraph** (agente) + **GPT-4o** (geração de respostas)
+- **Docker Compose** (banco de dados)
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Como rodar
 
-## Project setup
+### Pré-requisitos
+
+- Node.js 20+
+- Docker
+- Chave de API da OpenAI
+
+### 1. Variáveis de ambiente
 
 ```bash
-$ npm install
+cp .env.example .env
 ```
 
-## Compile and run the project
+Preencha `OPENAI_API_KEY` com sua chave. O restante já está configurado para o Docker local.
+
+### 2. Suba o banco
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+docker compose up -d
 ```
 
-## Run tests
+### 3. Inicie a API
+
+As migrations são aplicadas automaticamente na inicialização.
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm install
+npm run start:dev
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### 4. Popule os dados de teste
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm run db:seed
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+O seed cria duas organizações com IDs fixos e 4 entradas de conhecimento cada (incluindo 1 restrita por organização):
 
-## Resources
+| Organização | API Key | ID |
+|---|---|---|
+| Acme Corp | `acme-key-dev` | `aaaaaaaa-0000-0000-0000-000000000001` |
+| Globex Inc | `globex-key-dev` | `bbbbbbbb-0000-0000-0000-000000000002` |
 
-Check out a few resources that may come in handy when working with NestJS:
+### 5. Documentação interativa
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+Acesse `http://localhost:3000/docs` para o Swagger UI. Clique em **Authorize** e insira uma das API keys acima.
 
-## Support
+A coleção Bruno está em `./bruno/` com o environment `local` pré-configurado (abra a pasta no Bruno e selecione o environment `local`).
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+---
 
-## Stay in touch
+## Decisões técnicas
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+### Autenticação por organização
 
-## License
+Cada organização possui um `api_key` único no banco. O `ApiKeyGuard` resolve o header `X-API-Key` para um `orgId` e o injeta no request. Todo acesso à base de conhecimento usa esse `orgId` como filtro obrigatório na query — o isolamento é garantido na camada de dados, não na lógica de aplicação.
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+### Busca híbrida (FTS + pgvector + RRF)
+
+A recuperação usa busca híbrida dentro do próprio PostgreSQL (via extensão `pgvector`), combinando dois métodos complementares:
+
+- **Full-text search** (`tsvector` + `plainto_tsquery` com lógica OR): captura correspondências exatas de termos e variações morfológicas via dicionário português
+- **Busca vetorial** (embeddings `text-embedding-3-small` 1536d + operador `<=>` cosine): captura similaridade semântica — encontra entradas relevantes mesmo quando a pergunta usa palavras diferentes das cadastradas
+
+Os resultados de cada método (top 10 cada) são fundidos com **Reciprocal Rank Fusion** (`score = Σ 1/(k + rank)`, k=60), que é o padrão da literatura para híbridos. Os top 5 por score RRF são retornados.
+
+FTS e geração do embedding da pergunta rodam em paralelo (`Promise.all`). O FTS roda no banco enquanto o embedding é gerado via API, eliminando latência serial.
+
+A coluna `search_vector` é mantida por trigger `BEFORE INSERT OR UPDATE`. Embeddings são gerados na camada de serviço (requerem chamada externa à OpenAI) e armazenados na coluna `embedding vector(1536)` com índice HNSW (`vector_cosine_ops`).
+
+### Grafo LangGraph
+
+O agente usa um `StateGraph` com cinco nós:
+
+```
+START → retrieve → router → generate_answer     → END
+                           → restricted_response  → END
+                           → insufficient_response → END
+```
+
+- **retrieve**: consulta o banco via FTS filtrado por `orgId`
+- **router**: decisão determinística (sem LLM) — classifica com base nas entradas retornadas
+- **generate_answer**: único nó que chama o LLM; recebe apenas as entradas públicas como contexto
+- **restricted_response / insufficient_response**: retornam respostas fixas, sem custo de LLM
+
+O roteamento é intencionalmente determinístico: a classificação das três situações não depende do LLM, apenas da presença e flag `is_restricted` das entradas recuperadas. Isso torna o comportamento previsível e testável.
+
+### Regra de restrição
+
+Uma entrada marcada como `is_restricted` nunca é enviada ao LLM. O router filtra as entradas públicas antes de rotear para `generate_answer`. O `responseType: restricted` só é retornado quando **todos** os resultados da busca são restritos — se houver entradas públicas respondendo à pergunta, ela é respondida normalmente, ignorando as restritas. Isso evita que conteúdo confidencial "envenene" respostas sobre tópicos públicos.
+
+### Migrations automáticas
+
+`migrate()` do Drizzle é chamado no `useFactory` do `DatabaseModule`, antes de o NestJS expor qualquer rota. Isso garante que o banco esteja sempre no schema correto sem etapa manual.
+
+### TypeScript strict
+
+`"strict": true` no `tsconfig.json`. Nenhum `any` explícito no código de produção. O tipo do grafo compilado usa `ReturnType<typeof compileGraph>` para evitar a necessidade de declarar manualmente os type params complexos do `CompiledStateGraph`.
+
+---
+
+## Testes
+
+```bash
+npm test
+```
+
+17 testes, 5 suites. Cobertura focada na lógica crítica do agente:
+
+### O que foi testado e por quê
+
+**`router.node` (4 testes)** — É o núcleo da decisão do agente. Testa os quatro cenários de roteamento: sem entradas (insufficient), todas restritas (restricted), todas públicas (answered) e o caso mais sutil — mix de públicas e restritas, onde o router deve responder com as públicas e ignorar as restritas. Esse último caso é o que garante que conteúdo restrito não vaze indiretamente.
+
+**`retrieve.node` (3 testes)** — Garante o isolamento entre organizações: a busca é sempre filtrada por `orgId`, nunca retorna entradas de outra organização, e retorna corretamente as entradas da org correta.
+
+**`generate-answer.node` (3 testes)** — Verifica que o nó chama o LLM com o contexto correto, usa a pergunta original e retorna `responseType: answered`.
+
+**`api-key.guard` (4 testes)** — Testa a porta de entrada da API: rejeita requests sem header, rejeita keys inválidas, resolve a key para o `orgId` correto e injeta no request.
+
+O `app.controller` (default NestJS) tem 1 teste de sanidade e não é parte da lógica de negócio.
+
+Não foram escritos testes para `restricted-response.node` e `insufficient-response.node` pois são funções triviais que retornam strings fixas — testar seria apenas verificar se uma constante é igual a si mesma.

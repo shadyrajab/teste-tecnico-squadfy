@@ -9,6 +9,7 @@ function makeEntry(orgId: string): KnowledgeEntry {
     content: 'Conteúdo',
     isRestricted: false,
     searchVector: null,
+    embedding: null,
     createdAt: new Date(),
   };
 }
